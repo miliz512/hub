@@ -274,7 +274,15 @@ function acambia(){var d=document.createElement('div');d.id='gate';d.innerHTML='
 setInterval(function(){var s=ases();if(s&&s.exp-Date.now()<15*60000)arefresh().catch(function(e){if(e&&e.hard)aesci();});},4*60000);
 function authStart(role,go){
  var g=document.getElementById('gate'),adm=role==='admin';
- function ok(){if(g)g.remove();go();aui();}
+ // venditore con nome utente: vale il codice personale del suo account, non quello di vecchi link (?k=)
+ function ok(){var s2=ases();if(adm||!s2||!s2.uid||!s2.id){fin();return;}
+  fetch(AFB+'/map/'+s2.uid+'.json?auth='+encodeURIComponent(s2.id),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(M){
+   if(!M||!M.k){fin();return;}var q=new URLSearchParams(location.search),pk='';try{pk=localStorage.getItem('perf_k')||'';}catch(e){}
+   if(!q.has('k')&&pk===M.k){fin();return;}
+   try{localStorage.setItem('perf_k',M.k);}catch(e){}q.delete('k');var qs=q.toString();
+   history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);location.reload();
+  }).catch(function(){fin();});}
+ function fin(){if(g)g.remove();go();aui();}
  var s=ases();
  if(s&&s.tmp&&!adm){forza(g.firstChild,s.u);return;}
  if(s&&((adm&&s.u==='admin')||(!adm&&s.u!=='admin'))){(s.exp>Date.now()+60000?Promise.resolve(s):arefresh()).then(ok,function(e){if(e&&e.hard)asave(null);form();});return;}
